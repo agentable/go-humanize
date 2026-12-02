@@ -1,0 +1,8 @@
+# go-humanize
+
+> Go library for formatting numeric values and times as English display text.
+
+- [Usage](README.md): Installation and examples for the eight formatting functions.
+- [Formatting contract](SPECS/20-api-specs.md): API and output rules, including rounding and relative-time cutovers.
+- [Package design](SPECS/30-design-decisions.md): Package ownership and release contracts.
+- [Agent guide](Agents.md): Development, testing, and project references.
