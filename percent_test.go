@@ -133,7 +133,7 @@ func TestPercentDecimalBoundaries(t *testing.T) {
 	}
 }
 
-func TestPercentFiniteLargeBoundary(t *testing.T) {
+func TestPercentScalingOverflow(t *testing.T) {
 	t.Parallel()
 
 	boundary := math.MaxFloat64 / 1000

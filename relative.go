@@ -71,8 +71,8 @@ func Relative(target, ref time.Time) string {
 }
 
 func relativeYears(earlier, later time.Time) int64 {
-	earlierYears, earlierRemainder := splitRelativeYear(earlier.Unix())
-	laterYears, laterRemainder := splitRelativeYear(later.Unix())
+	earlierYears, earlierRemainder := splitYears(earlier.Unix())
+	laterYears, laterRemainder := splitYears(later.Unix())
 
 	years := laterYears - earlierYears
 	if laterRemainder < earlierRemainder ||
@@ -82,7 +82,7 @@ func relativeYears(earlier, later time.Time) int64 {
 	return years
 }
 
-func splitRelativeYear(seconds int64) (years, remainder int64) {
+func splitYears(seconds int64) (years, remainder int64) {
 	years = seconds / relativeYearSeconds
 	remainder = seconds % relativeYearSeconds
 	if remainder < 0 {

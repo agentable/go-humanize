@@ -28,7 +28,7 @@ type byteScale struct {
 
 type byteScales [7]byteScale
 
-func decimalByteScales() byteScales {
+func decimalScales() byteScales {
 	return byteScales{
 		{unit: "B", size: 1},
 		{unit: "kB", size: kilobyte},
@@ -40,7 +40,7 @@ func decimalByteScales() byteScales {
 	}
 }
 
-func binaryByteScales() byteScales {
+func binaryScales() byteScales {
 	return byteScales{
 		{unit: "B", size: 1},
 		{unit: "KiB", size: kibibyte},
@@ -56,7 +56,7 @@ func binaryByteScales() byteScales {
 // It preserves the sign and rounds the exact integer magnitude, with ties
 // away from zero.
 func Bytes(b int64) string {
-	scales := decimalByteScales()
+	scales := decimalScales()
 	return formatBytes(b, &scales)
 }
 
@@ -64,7 +64,7 @@ func Bytes(b int64) string {
 // "2 MiB". It preserves the sign and rounds the exact integer magnitude,
 // with ties away from zero.
 func BinaryBytes(b int64) string {
-	scales := binaryByteScales()
+	scales := binaryScales()
 	return formatBytes(b, &scales)
 }
 
