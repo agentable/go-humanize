@@ -2,7 +2,7 @@
 
 The package owns English display strings for numeric values and durations.
 Callers own locale selection, storage, and parsing of raw values.
-[Formatting contract](20-api-specs.md)
+[Formatting contract](00-formatting.md)
 
 ## Domain ownership
 
@@ -24,17 +24,4 @@ The standard library is sufficient for the supported domains. Locale data,
 calendar language, implicit clocks, and display parsers belong at the call
 site or in a separate package. Keep the public surface at one operation per
 formatting need, with distinct operations for decimal and IEC quantities.
-Review new exports against a caller scenario and prove their behavior through
-public tests and examples.
-
-## Release scripts
-
-`scripts/check_changes.sh` compares the latest local `v*` tag with `HEAD`
-over its declared file set and exits zero for a release-relevant committed
-change or when no tag exists. Uncommitted edits are outside the comparison.
-
-`scripts/tag_release.sh X.Y.Z` requires `main`, captures its commit, and
-creates one annotated tag at that commit. It atomically publishes the
-captured commit and tag. If the push fails, preserve the local tag and retry
-the same two explicit refs after resolving the rejection. The release tests
-exercise the scripts with local bare remotes as part of `task test`.
+Review new exports against a caller scenario and state the exact output at the input boundaries.

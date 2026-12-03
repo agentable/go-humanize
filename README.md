@@ -5,8 +5,6 @@ text in Go. The package uses only the standard library.
 
 ## Install
 
-Requires Go 1.27.4 or newer.
-
 ```sh
 go get github.com/agentable/go-humanize
 ```
@@ -53,9 +51,11 @@ func main() {
 | `Percent(0.333)` | `33.3%`. Pass a fraction such as `0.333` for 33.3 percent. |
 | `Count(-1, "file", "files")` | `-1 file`. Supply both noun forms. |
 
+For a progress bar, pass the completed fraction to `Percent`: `Percent(0.5)` returns `50%`. For a duration shorter than a microsecond, `Duration` returns `0s`.
+
 For values that go into files, protocols, or calculations, retain the original
 typed values. See the API spec for rounding, special numbers, and time
-cutovers. [API contract](SPECS/20-api-specs.md)
+cutovers. [API contract](SPECS/00-formatting.md)
 
 ## Development
 

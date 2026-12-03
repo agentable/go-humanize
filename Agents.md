@@ -2,7 +2,7 @@
 
 A single Go package for deterministic English display text. Use the README for
 caller examples, the API spec for observable output, and the design spec for
-package boundaries. [README](README.md) · [API](SPECS/20-api-specs.md) · [Design](SPECS/30-design-decisions.md)
+package boundaries. [README](README.md) · [API](SPECS/00-formatting.md) · [Design](SPECS/30-design-decisions.md)
 
 ## Agent operating rules
 
@@ -27,7 +27,7 @@ package boundaries. [README](README.md) · [API](SPECS/20-api-specs.md) · [Desi
 
 ## Design and implementation
 
-- Maintain Go 1.27.4, standard-library imports, one package, and pure
+- Follow the toolchain in `go.mod`, use standard-library imports, one package, and pure
   formatting functions that return strings on all inputs.
 - Keep formatter ownership in `bytes.go`, `duration.go`, `relative.go`,
   `number.go`, `ordinal.go`, `percent.go`, and `count.go`. Share behavior only
