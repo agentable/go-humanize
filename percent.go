@@ -7,12 +7,13 @@ import (
 )
 
 // Percent formats fraction as a percentage with at most one decimal place.
-// The input is a fraction, so 0.333 renders as "33.3%" and 1 renders as
-// "100%". Values above 1 are not clamped: 1.25 renders as "125%".
+// A fraction of 0.333 renders as "33.3%" and 1.25 renders as "125%".
+// Both 0.9995 and 1 render as "100%", so use the original values to
+// track progress.
 // Rounded percentages of magnitude 1e6 or more use scientific notation.
 // NaN and infinities render as "NaN%", "+Inf%", and "-Inf%".
 // Rounding uses the input's shortest round-trip decimal representation,
-// with ties away from zero: 0.5005 renders as "50.1%".
+// with ties away from zero. For example, 0.5005 renders as "50.1%".
 func Percent(fraction float64) string {
 	switch {
 	case math.IsNaN(fraction):

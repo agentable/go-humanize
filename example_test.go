@@ -59,6 +59,17 @@ func ExamplePercent() {
 	// 0%
 }
 
+func ExamplePercent_progress() {
+	var sent, total int64 = 999_500, 1_000_000
+	fraction := float64(sent) / float64(total)
+	fmt.Printf("%s of %s (%s)\n",
+		humanize.Bytes(sent), humanize.Bytes(total), humanize.Percent(fraction))
+	fmt.Println(humanize.Bytes(total-sent), "remaining")
+	// Output:
+	// 1 MB of 1 MB (100%)
+	// 500 B remaining
+}
+
 func ExampleDuration() {
 	fmt.Println(humanize.Duration(0))
 	fmt.Println(humanize.Duration(500 * time.Millisecond))

@@ -1,6 +1,7 @@
 package humanize
 
 import (
+	"math"
 	"testing"
 	"time"
 )
@@ -203,18 +204,30 @@ func TestRelativeBoundaries(t *testing.T) {
 func TestRelativeSymmetry(t *testing.T) {
 	t.Parallel()
 
-	now := time.Date(2024, 2, 24, 12, 0, 0, 0, time.UTC)
-	past := now.Add(-2 * time.Hour)
-	future := now.Add(2 * time.Hour)
+	renderedAt := time.Date(2026, 1, 2, 12, 0, 0, 0, time.UTC)
+	finishedAt := renderedAt.Add(-2 * time.Hour)
+	nextDay := time.FixedZone("UTC+14", 14*3600)
 
-	gotPast := Relative(past, now)
-	gotFuture := Relative(future, now)
-
-	if gotPast != "2 hours ago" {
-		t.Errorf("Relative(past, now) = %q, want '2 hours ago'", gotPast)
+	tests := []struct {
+		name    string
+		earlier time.Time
+		later   time.Time
+	}{
+		{name: "both in UTC", earlier: finishedAt, later: renderedAt},
+		{name: "earlier in UTC+14", earlier: finishedAt.In(nextDay), later: renderedAt},
+		{name: "later in UTC+14", earlier: finishedAt, later: renderedAt.In(nextDay)},
 	}
-	if gotFuture != "in 2 hours" {
-		t.Errorf("Relative(future, now) = %q, want 'in 2 hours'", gotFuture)
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			t.Parallel()
+
+			if got := Relative(tt.earlier, tt.later); got != "2 hours ago" {
+				t.Errorf("Relative(%v, %v) = %q, want %q", tt.earlier, tt.later, got, "2 hours ago")
+			}
+			if got := Relative(tt.later, tt.earlier); got != "in 2 hours" {
+				t.Errorf("Relative(%v, %v) = %q, want %q", tt.later, tt.earlier, got, "in 2 hours")
+			}
+		})
 	}
 }
 
@@ -225,7 +238,12 @@ func TestRelativeWideRange(t *testing.T) {
 	farFuture := time.Unix(253402300799, 0).UTC()
 	year20000 := time.Date(20000, time.January, 1, 0, 0, 0, 0, time.UTC)
 	epochHalfSecond := time.Unix(0, 500_000_000).UTC()
-	thousandYears := int64(1000 * 365 * 24 * 60 * 60)
+	const thousandYears int64 = 1000 * 365 * 24 * 60 * 60
+	early := time.Unix(math.MinInt64, 500_000_000).UTC().Add(-time.Second)
+	late := time.Unix(math.MinInt64+thousandYears-1, 500_000_000).UTC()
+	if !early.Before(late) {
+		t.Fatal("expected the times on either side of the Unix second limit to be ordered")
+	}
 
 	tests := []struct {
 		name   string
@@ -248,6 +266,14 @@ func TestRelativeWideRange(t *testing.T) {
 			target: time.Unix(thousandYears, 500_000_000).UTC(),
 			ref:    epochHalfSecond,
 			want:   "in 1000 years",
+		},
+		{name: "across minimum Unix second", target: late, ref: early, want: "in 1000 years"},
+		{name: "back across minimum Unix second", target: early, ref: late, want: "1000 years ago"},
+		{
+			name:   "across minimum Unix second just before year boundary",
+			target: late.Add(-time.Nanosecond),
+			ref:    early,
+			want:   "in 999 years",
 		},
 	}
 

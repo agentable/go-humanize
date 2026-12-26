@@ -1,9 +1,11 @@
 # Go Humanize
 
-Format file sizes, elapsed time, numbers, and count phrases as English display
-text in Go. The package uses only the standard library.
+Turn byte counts, times, and numbers into English text like
+`1,234 files · 1.5 MB · 2 hours ago`. Go Humanize uses only the standard library.
 
 ## Install
+
+Use the Go version specified in [go.mod](go.mod) or later.
 
 ```sh
 go get github.com/agentable/go-humanize
@@ -11,9 +13,8 @@ go get github.com/agentable/go-humanize
 
 ## Show an upload summary
 
-Keep the byte count, item count, and timestamps in your application. Format
-copies of those values when rendering the summary. Pass the time at which the
-summary is rendered to `Relative`. This example uses a fixed reference time.
+Pass the completion time and the time you render the summary to `Relative`.
+Using a fixed reference time makes the result reproducible.
 
 ```go
 package main
@@ -38,28 +39,38 @@ func main() {
 }
 ```
 
+## Show upload progress
+
+After sending 999,500 of 1,000,000 bytes, the display can already read
+`1 MB of 1 MB (100%)`. Both sizes round to `1 MB`, and `Percent(0.9995)`
+rounds to `100%`. The [progress example](example_test.go) subtracts the
+original byte counts to show `500 B remaining`.
+
+Let the uploader confirm completion. If the total is zero or unknown,
+show only the bytes sent.
+
 ## Choose a formatter
 
-| Call | Example result |
-| --- | --- |
-| `Bytes(1500)` | `1.5 kB` using powers of 1000 |
-| `BinaryBytes(1536)` | `1.5 KiB` using powers of 1024 |
-| `Duration(90 * time.Minute)` | `1h 30m` |
-| `Relative(renderedAt.Add(2*time.Hour), renderedAt)` | `in 2 hours` |
-| `Number(-1234567)` | `-1,234,567` |
-| `Ordinal(23)` | `23rd` |
-| `Percent(0.333)` | `33.3%`. Pass a fraction such as `0.333` for 33.3 percent. |
-| `Count(-1, "file", "files")` | `-1 file`. Supply both noun forms. |
+| Display | Call | Result |
+| --- | --- | --- |
+| Decimal size (base 1000) | `Bytes(1500)` | `1.5 kB` |
+| Binary size (base 1024) | `BinaryBytes(1536)` | `1.5 KiB` |
+| Elapsed time | `Duration(90 * time.Minute)` | `1h 30m` |
+| Time until an event | `Relative(renderedAt.Add(2*time.Hour), renderedAt)` | `in 2 hours` |
+| Grouped integer | `Number(-1234567)` | `-1,234,567` |
+| Position | `Ordinal(23)` | `23rd` |
+| Fraction complete | `Percent(0.333)` | `33.3%` |
+| Count with both noun forms | `Count(-1, "file", "files")` | `-1 file` |
 
-For a progress bar, pass the completed fraction to `Percent`: `Percent(0.5)` returns `50%`. For a duration shorter than a microsecond, `Duration` returns `0s`.
-
-For values that go into files, protocols, or calculations, retain the original
-typed values. See the API spec for rounding, special numbers, and time
-cutovers. [API contract](SPECS/00-formatting.md)
+Keep the original values for calculations, storage, and protocols.
+`Duration` displays spans shorter than a microsecond as `0s`.
+See [rounding rules](SPECS/10-quantities.md) and
+[time thresholds](SPECS/20-elapsed-time.md).
 
 ## Development
 
-Run `task verify` from the repository root. [Agent guide](Agents.md)
+Run `task test` in this module. See the [contributor guide](Agents.md) for
+the full verification workflow.
 
 ## License
 

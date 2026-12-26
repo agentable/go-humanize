@@ -6,12 +6,13 @@ import (
 	"time"
 )
 
-const relativeYearSeconds int64 = 365 * 24 * 60 * 60
+const relativeYearSeconds = 365 * 24 * 60 * 60
 
-// Relative formats target relative to ref using approximate 30-day months and
-// 365-day years. Durations under a second return "just now". The output
-// describes target's position relative to ref: target before ref renders as
-// "N units ago", and target after ref renders as "in N units".
+// Relative describes target relative to ref using 30-day months and 365-day
+// years. Differences under a second return "just now". Earlier targets render
+// as "N units ago" and later targets as "in N units".
+// Like [time.Time.Sub], Relative uses the monotonic clock when both times
+// have a monotonic reading.
 func Relative(target, ref time.Time) string {
 	future := target.After(ref)
 	earlier, later := target, ref
@@ -30,7 +31,7 @@ func Relative(target, ref time.Time) string {
 		day    = 24 * hour
 		week   = 7 * day
 		month  = 30 * day
-		year   = time.Duration(relativeYearSeconds) * time.Second
+		year   = relativeYearSeconds * time.Second
 	)
 
 	var value int64
@@ -71,23 +72,11 @@ func Relative(target, ref time.Time) string {
 }
 
 func relativeYears(earlier, later time.Time) int64 {
-	earlierYears, earlierRemainder := splitYears(earlier.Unix())
-	laterYears, laterRemainder := splitYears(later.Unix())
-
-	years := laterYears - earlierYears
-	if laterRemainder < earlierRemainder ||
-		laterRemainder == earlierRemainder && later.Nanosecond() < earlier.Nanosecond() {
-		years--
+	// The ordered times are less than 2^64 seconds apart, so the difference
+	// is exact even when a Unix timestamp wraps.
+	seconds := uint64(later.Unix()) - uint64(earlier.Unix()) //nolint:gosec // Subtract modulo 2^64 by design.
+	if later.Nanosecond() < earlier.Nanosecond() {
+		seconds--
 	}
-	return years
-}
-
-func splitYears(seconds int64) (years, remainder int64) {
-	years = seconds / relativeYearSeconds
-	remainder = seconds % relativeYearSeconds
-	if remainder < 0 {
-		years--
-		remainder += relativeYearSeconds
-	}
-	return years, remainder
+	return int64(seconds / relativeYearSeconds) //nolint:gosec // Even MaxUint64 seconds is less than 2^40 years.
 }

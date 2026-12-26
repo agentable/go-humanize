@@ -1,37 +1,36 @@
 # go-humanize
 
-A single Go package for deterministic English display text. Use the README for
-caller examples, the API spec for observable output, and the design spec for
-package boundaries. [README](README.md) · [API](SPECS/00-formatting.md) · [Design](SPECS/30-design-decisions.md)
+Keep `humanize` a single, standard-library package for deterministic English
+display text. Start with the [upload example](README.md) and the
+[formatting contract](SPECS/00-formatting.md).
 
-## Agent operating rules
+## Change a formatter
 
-- Read the owning formatter, its public tests, and the relevant spec before
-  changing behavior.
-- Keep changes within this package. Consult relevant reference implementations
-  when evaluating a new design or changing a rounding or unit boundary.
-- Reproduce changes through the public API. Keep regression tests in the
-  relevant domain and use table-driven standard library assertions.
-- Preserve release-script regression tests. They use local Git fixtures and
-  exercise atomic push behavior without interacting with origin.
+1. Read the formatter, its public tests, and the rules for
+   [quantities](SPECS/10-quantities.md) or [elapsed time](SPECS/20-elapsed-time.md).
+2. Reproduce the behavior through the public API. Compare reference implementations
+   for a new design or a change to rounding or unit boundaries.
+3. Keep the fix and its table-driven regression test with the formatter.
+   Use standard-library assertions. Check the affected examples and spec.
+4. Run the focused test, then `task verify`. Preserve the release-script tests.
+   They exercise atomic pushes against disposable local Git repositories.
 
 ## Commands
 
 | Command | Purpose |
 | --- | --- |
-| `task deps:update` | Update and tidy module dependencies |
-| `task test` | Run race-enabled formatter and release-script tests |
+| `go test -run '^Example' .` | Check all public examples |
+| `task test` | Run formatter and release-script tests with the race detector |
 | `task lint` | Run the pinned Go linter and check module tidiness |
-| `task verify` | Run dependency, format, vet, lint, race, and vulnerability checks |
+| `task verify` | Tidy the module and format code, then run vet, lint, race tests, and vulnerability checks |
 | `task bench` | Measure formatter allocations and throughput |
+| `task deps:update` | Update and tidy module dependencies |
 
 ## Design and implementation
 
-- Follow the toolchain in `go.mod`, use standard-library imports, one package, and pure
-  formatting functions that return strings on all inputs.
-- Keep formatter ownership in `bytes.go`, `duration.go`, `relative.go`,
-  `number.go`, `ordinal.go`, `percent.go`, and `count.go`. Share behavior only
-  when both callers have the same rule, such as the two byte scales.
+- Follow [go.mod](go.mod) and the [package design](SPECS/30-design-decisions.md).
+  Keep functions pure and return strings for all inputs. Share behavior only
+  when both callers follow the same rule, as the two byte scales do.
 - Keep byte arithmetic exact on `int64` inputs and round the shortest decimal
   representation of a percent fraction. Preserve the boundary tests when
   changing either.

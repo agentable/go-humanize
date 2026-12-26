@@ -61,6 +61,7 @@ func TestDuration(t *testing.T) {
 		{"1d 1µs skips empty lower units", 24*time.Hour + time.Microsecond, "1d 1µs"},
 
 		// Negative durations
+		{"-1 microsecond", -time.Microsecond, "-1µs"},
 		{"-1 second", -time.Second, "-1s"},
 		{"-1 minute", -time.Minute, "-1m"},
 		{"-1h 30m", -90 * time.Minute, "-1h 30m"},
@@ -68,8 +69,9 @@ func TestDuration(t *testing.T) {
 		{"-500ms", -500 * time.Millisecond, "-500ms"},
 
 		// Edge cases
-		{"sub-microsecond rounds to 0s", time.Nanosecond, "0s"},
-		{"999 nanoseconds rounds to 0s", 999 * time.Nanosecond, "0s"},
+		{"1 nanosecond", time.Nanosecond, "0s"},
+		{"999 nanoseconds", 999 * time.Nanosecond, "0s"},
+		{"-999 nanoseconds", -999 * time.Nanosecond, "0s"},
 		{"max duration", time.Duration(math.MaxInt64), "106751d 23h"},
 		{"min duration", time.Duration(math.MinInt64), "-106751d 23h"},
 	}

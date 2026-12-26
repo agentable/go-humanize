@@ -35,8 +35,6 @@ func TestPercent(t *testing.T) {
 		{"rounds half up", 0.123, "12.3%"},
 		{"rounds positive half-tenth up", 0.0005, "0.1%"},
 		{"rounds negative half-tenth down", -0.0005, "-0.1%"},
-		{"rounds near one up", 0.9995, "100%"},
-		{"rounds negative near one down", -0.9995, "-100%"},
 
 		// Sub-decimal collapses to 0%
 		{"very small rounds to zero", 0.0001, "0%"},
@@ -99,6 +97,7 @@ func TestPercentDecimalBoundaries(t *testing.T) {
 		{"zero rounding", 0.0005, "0%", "0.1%"},
 		{"small decimal", 0.0045, "0.4%", "0.5%"},
 		{"ordinary decimal", 0.5005, "50%", "50.1%"},
+		{"rounds to 100 percent", 0.9995, "99.9%", "100%"},
 		{"scientific cutover", 9999.9995, "999999.9%", "1e+6%"},
 		{"low exponent half", 12500, "1.2e+6%", "1.3e+6%"},
 		{"low exponent carry", 99500, "9.9e+6%", "1e+7%"},

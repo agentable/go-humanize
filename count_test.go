@@ -32,6 +32,10 @@ func TestCount(t *testing.T) {
 		{name: "empty plural singular case", count: 1, singular: "item", plural: "", want: "1 item"},
 		{name: "empty plural zero case", count: 0, singular: "item", plural: "", want: "0"},
 		{name: "empty plural general case", count: 2, singular: "item", plural: "", want: "2"},
+		{name: "empty plural with grouping", count: 1000, singular: "file", plural: "", want: "1,000"},
+		{name: "space as plural", count: 1000, singular: "file", plural: " ", want: "1,000  "},
+		{name: "verbatim singular", count: -1, singular: " file ", plural: " files ", want: "-1  file "},
+		{name: "verbatim plural", count: 0, singular: " file ", plural: " files ", want: "0  files "},
 		{name: "both forms empty negative singular", count: -1, singular: "", plural: "", want: "-1"},
 		{name: "both forms empty zero", count: 0, singular: "", plural: "", want: "0"},
 		{name: "both forms empty singular", count: 1, singular: "", plural: "", want: "1"},
@@ -51,39 +55,6 @@ func TestCount(t *testing.T) {
 			got := Count(tt.count, tt.singular, tt.plural)
 			if got != tt.want {
 				t.Errorf("Count(%d, %q, %q) = %q, want %q",
-					tt.count, tt.singular, tt.plural, got, tt.want)
-			}
-		})
-	}
-}
-
-func TestCountForm(t *testing.T) {
-	t.Parallel()
-
-	tests := []struct {
-		name     string
-		count    int64
-		singular string
-		plural   string
-		want     string
-	}{
-		{name: "positive singular", count: 1, singular: "person", plural: "people", want: "person"},
-		{name: "negative singular", count: -1, singular: "person", plural: "people", want: "person"},
-		{name: "zero plural", count: 0, singular: "person", plural: "people", want: "people"},
-		{name: "positive plural", count: 2, singular: "person", plural: "people", want: "people"},
-		{name: "negative plural", count: -2, singular: "person", plural: "people", want: "people"},
-		{name: "empty singular", count: 1, singular: "", plural: "people", want: ""},
-		{name: "empty plural", count: 2, singular: "person", plural: "", want: ""},
-		{name: "verbatim singular", count: -1, singular: " one ", plural: " many ", want: " one "},
-		{name: "verbatim plural", count: 0, singular: " one ", plural: " many ", want: " many "},
-	}
-
-	for _, tt := range tests {
-		t.Run(tt.name, func(t *testing.T) {
-			t.Parallel()
-
-			if got := countForm(tt.count, tt.singular, tt.plural); got != tt.want {
-				t.Errorf("countForm(%d, %q, %q) = %q, want %q",
 					tt.count, tt.singular, tt.plural, got, tt.want)
 			}
 		})

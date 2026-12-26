@@ -1,25 +1,24 @@
-// Package humanize formats machine values into human-readable English.
+// Package humanize formats numbers, byte counts, and times as English text.
 //
-// It is English-only, stateless, display-side helpers. It does not do
-// internationalization, calendar math, unit conversion, or protocol fields.
-// Humanized text is for display only; never feed it back into protocols,
-// schedulers, billing, or audit.
+// The functions are stateless and safe for concurrent use. Keep the original
+// values for calculations, storage, and protocols. For example, [Percent]
+// can display "100%" while an upload still has bytes left to send.
 //
 // # API
 //
 //   - [Bytes] formats with decimal units (kB, MB, GB, ...).
 //   - [BinaryBytes] formats with IEC binary units (KiB, MiB, GiB, ...).
 //   - [Number] formats integers with comma separators.
-//   - [Percent] takes a fraction: Percent(0.333) returns "33.3%".
-//   - [Duration] shows at most two descending units: "1h 30m", "2d 5h".
+//   - [Percent] displays a fraction such as 0.333 as "33.3%".
+//   - [Duration] shows up to two nonzero units, as in "1h 30m".
 //   - [Relative] formats a target time relative to a reference time.
-//   - [Ordinal] adds an English ordinal suffix: "1st", "23rd".
-//   - [Count] joins a count and an English noun: "1,000 items".
+//   - [Ordinal] adds an English ordinal suffix, as in "1st" or "23rd".
+//   - [Count] pairs a grouped integer with the supplied singular or plural form.
 //
 // # Relative time cutovers
 //
-// [Relative] uses approximate buckets, not calendar math. Months are 30 days,
-// years are 365 days, days are 24 hours.
+// [Relative] measures elapsed time in fixed units. A day is 24 hours, a month
+// is 30 days, and a year is 365 days.
 //
 //	|diff| < 1s        just now
 //	[1s,   60s)        N seconds ago / in N seconds

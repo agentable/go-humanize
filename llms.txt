@@ -2,7 +2,9 @@
 
 > Go library for formatting numeric values and times as English display text.
 
-- [Usage](README.md): Installation and examples for the eight formatting functions.
-- [Formatting contract](SPECS/00-formatting.md): API and output rules, including rounding and relative-time cutovers.
-- [Package design](SPECS/30-design-decisions.md): Package ownership and arithmetic decisions.
-- [Agent guide](Agents.md): Development, testing, and project references.
+- [Usage](README.md) shows how to install the package and format an upload summary.
+- [Formatting contract](SPECS/00-formatting.md) lists inputs and results for each function.
+- [Quantities and counts](SPECS/10-quantities.md) covers byte scales, rounding, percentages, and noun forms.
+- [Elapsed time](SPECS/20-elapsed-time.md) defines duration units and relative-time thresholds.
+- [Package design](SPECS/30-design-decisions.md) explains the arithmetic and package boundaries.
+- [Contributor guide](Agents.md) covers development, testing, and project references.

@@ -18,6 +18,12 @@ decimal input directly so binary scaling and intermediate rounding cannot
 shift the result across a display boundary. Duration and relative time apply
 different elapsed-unit rules and keep those independently testable.
 
+When `Time.Sub` reaches the maximum duration, `Relative` computes the
+elapsed seconds from the ordered instants. Unsigned subtraction cancels
+the common epoch offset even when a signed Unix timestamp wraps. If the
+later instant has a smaller nanosecond field, borrow one second before
+counting complete 365-day years.
+
 ## API boundary
 
 The standard library is sufficient for the supported domains. Locale data,
