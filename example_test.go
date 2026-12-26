@@ -60,12 +60,24 @@ func ExamplePercent() {
 }
 
 func ExamplePercent_progress() {
-	var sent, total int64 = 999_500, 1_000_000
-	fraction := float64(sent) / float64(total)
-	fmt.Printf("%s of %s (%s)\n",
-		humanize.Bytes(sent), humanize.Bytes(total), humanize.Percent(fraction))
-	fmt.Println(humanize.Bytes(total-sent), "remaining")
+	show := func(sent, total int64) {
+		if total <= 0 {
+			fmt.Println(humanize.Bytes(sent))
+			return
+		}
+
+		fraction := float64(sent) / float64(total)
+		fmt.Printf("%s of %s (%s)\n",
+			humanize.Bytes(sent), humanize.Bytes(total), humanize.Percent(fraction))
+		fmt.Println(humanize.Bytes(total-sent), "remaining")
+	}
+
+	show(0, 0)
+	show(1_500, 0)
+	show(999_500, 1_000_000)
 	// Output:
+	// 0 B
+	// 1.5 kB
 	// 1 MB of 1 MB (100%)
 	// 500 B remaining
 }

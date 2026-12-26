@@ -11,6 +11,10 @@ const relativeYearSeconds = 365 * 24 * 60 * 60
 // Relative describes target relative to ref using 30-day months and 365-day
 // years. Differences under a second return "just now". Earlier targets render
 // as "N units ago" and later targets as "in N units".
+//
+// For both target and ref, the zero value of [time.Time] means midnight UTC
+// on January 1 of year 1. Check for missing times before calling Relative.
+//
 // Like [time.Time.Sub], Relative uses the monotonic clock when both times
 // have a monotonic reading.
 func Relative(target, ref time.Time) string {

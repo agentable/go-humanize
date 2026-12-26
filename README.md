@@ -15,6 +15,8 @@ go get github.com/agentable/go-humanize
 
 Pass the completion time and the time you render the summary to `Relative`.
 Using a fixed reference time makes the result reproducible.
+If the upload has no recorded completion time, omit the relative time.
+`Relative` treats `time.Time{}` as January 1 of year 1.
 
 ```go
 package main
