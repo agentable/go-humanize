@@ -100,15 +100,15 @@ func formatBytes(b int64, scales *byteScales) string {
 		value++
 	}
 
-	if !tenths && exp+1 < len(scales) && value >= scales[1].size {
+	var fraction uint64
+	if tenths {
+		value, fraction = value/10, value%10
+	} else if exp+1 < len(scales) && value >= scales[1].size {
 		return sign + "1 " + scales[exp+1].unit
 	}
 	number := strconv.FormatUint(value, 10)
-	if tenths {
-		number = strconv.FormatUint(value/10, 10)
-		if value%10 != 0 {
-			number += "." + strconv.FormatUint(value%10, 10)
-		}
+	if fraction != 0 {
+		number += "." + strconv.FormatUint(fraction, 10)
 	}
 	return sign + number + " " + scales[exp].unit
 }

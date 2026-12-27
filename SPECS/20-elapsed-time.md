@@ -25,5 +25,7 @@ For fixed instants, changing the display time zone of either input preserves
 the label. `Relative` follows Go's `Time.Sub` and uses monotonic readings
 when both inputs have them. `Time.In`, `Time.Local`, and `Time.UTC` remove
 those readings, so a clock adjustment can change the measured interval.
-Callers that need a local calendar date must calculate it before choosing
-display text.
+
+Use one reference instant for every item on a page. When the UTC offset
+changes, consecutive local noons can be 23 or 25 hours apart. For a label
+such as “tomorrow”, compare dates in the user's time zone.

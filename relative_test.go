@@ -21,8 +21,10 @@ func TestRelative(t *testing.T) {
 		{"just now - 0ms", now, now, "just now"},
 		{"just now - 500ms ago", now.Add(-500 * time.Millisecond), now, "just now"},
 		{"just now - 999ms ago", now.Add(-999 * time.Millisecond), now, "just now"},
+		{"just under 1 second ago", now.Add(-time.Second + time.Nanosecond), now, "just now"},
 		{"just now - 500ms future", now.Add(500 * time.Millisecond), now, "just now"},
 		{"just now - 999ms future", now.Add(999 * time.Millisecond), now, "just now"},
+		{"just under 1 second ahead", now.Add(time.Second - time.Nanosecond), now, "just now"},
 
 		// Seconds
 		{"1 second ago", now.Add(-time.Second), now, "1 second ago"},
@@ -139,6 +141,7 @@ func TestRelativeBoundaries(t *testing.T) {
 	}{
 		// Boundary between seconds and minutes (60 seconds)
 		{"59 seconds", now.Add(-59 * time.Second), "59 seconds ago"},
+		{"1 minute minus 1ns", now.Add(-time.Minute + time.Nanosecond), "59 seconds ago"},
 		{"60 seconds", now.Add(-60 * time.Second), "1 minute ago"},
 		{"61 seconds", now.Add(-61 * time.Second), "1 minute ago"},
 
@@ -174,7 +177,9 @@ func TestRelativeBoundaries(t *testing.T) {
 		{"366 days", now.Add(-366 * 24 * time.Hour), "1 year ago"},
 
 		// Future cutovers mirror past cutovers.
+		{"future 1 minute minus 1ns", now.Add(time.Minute - time.Nanosecond), "in 59 seconds"},
 		{"future 60 seconds", now.Add(60 * time.Second), "in 1 minute"},
+		{"future 61 seconds", now.Add(61 * time.Second), "in 1 minute"},
 		{"future 24 hours", now.Add(24 * time.Hour), "in 1 day"},
 		{"future 7 days", now.Add(7 * 24 * time.Hour), "in 1 week"},
 		{"future 30 days", now.Add(30 * 24 * time.Hour), "in 1 month"},

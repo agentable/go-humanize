@@ -13,6 +13,9 @@ integer magnitude. Scaled values below 10 round to one decimal, and values
 from 10 round to integers. Ties round away from zero. A rounded value at the
 next base promotes to the next available suffix. Omit trailing `.0`.
 
+Sort and filter by the original byte count. For example, 999,500 bytes and
+1,000,000 bytes both display as `1 MB`.
+
 ## Integers and counts
 
 `Number` places commas every three digits from the right and preserves the

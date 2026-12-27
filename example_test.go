@@ -2,6 +2,7 @@ package humanize_test
 
 import (
 	"fmt"
+	"slices"
 	"time"
 
 	"github.com/agentable/go-humanize"
@@ -19,6 +20,19 @@ func ExampleBytes() {
 	// 1.5 kB
 	// 1 MB
 	// 5 GB
+}
+
+func ExampleBytes_sorting() {
+	// Sort the byte counts before formatting. Different sizes can share a label.
+	sizes := []int64{1_000_000, 999_500, 999_499}
+	slices.Sort(sizes)
+	for _, size := range sizes {
+		fmt.Println(size, humanize.Bytes(size))
+	}
+	// Output:
+	// 999499 999 kB
+	// 999500 1 MB
+	// 1000000 1 MB
 }
 
 func ExampleBinaryBytes() {
@@ -95,6 +109,7 @@ func ExampleDuration() {
 }
 
 func ExampleRelative() {
+	// Use one reference time for every row on the page.
 	ref := time.Date(2024, 2, 24, 12, 0, 0, 0, time.UTC)
 
 	fmt.Println(humanize.Relative(ref.Add(-3*24*time.Hour), ref))
@@ -106,6 +121,27 @@ func ExampleRelative() {
 	// 1 week ago
 	// 1 month ago
 	// in 2 days
+}
+
+func ExampleRelative_clockChange() {
+	parse := func(s string) time.Time {
+		t, err := time.Parse(time.RFC3339, s)
+		if err != nil {
+			panic(err)
+		}
+		return t
+	}
+	show := func(start, end time.Time) {
+		fmt.Printf("%s · %s · %s\n", humanize.Duration(end.Sub(start)),
+			humanize.Relative(end, start), humanize.Relative(start, end))
+	}
+
+	// Consecutive local noons can be 23 or 25 hours apart.
+	show(parse("2026-03-07T12:00:00-05:00"), parse("2026-03-08T12:00:00-04:00"))
+	show(parse("2026-10-31T12:00:00-04:00"), parse("2026-11-01T12:00:00-05:00"))
+	// Output:
+	// 23h · in 23 hours · 23 hours ago
+	// 1d 1h · in 1 day · 1 day ago
 }
 
 func ExampleOrdinal() {
