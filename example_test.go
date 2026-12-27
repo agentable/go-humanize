@@ -83,17 +83,29 @@ func ExamplePercent_progress() {
 		fraction := float64(sent) / float64(total)
 		fmt.Printf("%s of %s (%s)\n",
 			humanize.Bytes(sent), humanize.Bytes(total), humanize.Percent(fraction))
-		fmt.Println(humanize.Bytes(total-sent), "remaining")
+		if sent > total {
+			fmt.Println(humanize.Bytes(sent-total), "over estimate")
+		} else {
+			fmt.Println(humanize.Bytes(total-sent), "remaining")
+		}
 	}
 
 	show(0, 0)
-	show(1_500, 0)
+	show(500, 0)
+	show(500, -1)
 	show(999_500, 1_000_000)
+	show(1_000_000, 1_000_000)
+	show(1_000_001, 1_000_000)
 	// Output:
 	// 0 B
-	// 1.5 kB
+	// 500 B
+	// 500 B
 	// 1 MB of 1 MB (100%)
 	// 500 B remaining
+	// 1 MB of 1 MB (100%)
+	// 0 B remaining
+	// 1 MB of 1 MB (100%)
+	// 1 B over estimate
 }
 
 func ExampleDuration() {

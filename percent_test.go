@@ -98,7 +98,9 @@ func TestPercentDecimalBoundaries(t *testing.T) {
 		{"small decimal", 0.0045, "0.4%", "0.5%"},
 		{"ordinary decimal", 0.5005, "50%", "50.1%"},
 		{"rounds to 100 percent", 0.9995, "99.9%", "100%"},
+		{"first tenth above 100 percent", 1.0005, "100%", "100.1%"},
 		{"scientific cutover", 9999.9995, "999999.9%", "1e+6%"},
+		{"first scientific tenth", 10500, "1e+6%", "1.1e+6%"},
 		{"low exponent half", 12500, "1.2e+6%", "1.3e+6%"},
 		{"low exponent carry", 99500, "9.9e+6%", "1e+7%"},
 		{"middle exponent half", 1.25e100, "1.2e+102%", "1.3e+102%"},
@@ -161,19 +163,26 @@ func TestPercentScalingOverflow(t *testing.T) {
 }
 
 func BenchmarkPercent(b *testing.B) {
-	for b.Loop() {
-		Percent(0.333)
+	cases := []struct {
+		name string
+		in   float64
+	}{
+		{"decimal", 0.333},
+		{"whole", 0.75},
+		{"tie", 0.5005},
+		{"over_one", 1.25},
+		{"scientific_cutover", 9999.9995},
+		{"max", math.MaxFloat64},
+		{"zero", 0},
+		{"negative_zero", math.Copysign(0, -1)},
+		{"nan", math.NaN()},
+		{"infinity", math.Inf(1)},
 	}
-}
-
-func BenchmarkPercentWhole(b *testing.B) {
-	for b.Loop() {
-		Percent(0.75)
-	}
-}
-
-func BenchmarkPercentSpecial(b *testing.B) {
-	for b.Loop() {
-		Percent(math.NaN())
+	for _, tc := range cases {
+		b.Run(tc.name, func(b *testing.B) {
+			for b.Loop() {
+				Percent(tc.in)
+			}
+		})
 	}
 }

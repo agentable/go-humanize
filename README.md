@@ -43,13 +43,19 @@ func main() {
 
 ## Show upload progress
 
-After sending 999,500 of 1,000,000 bytes, the display can already read
-`1 MB of 1 MB (100%)`. Both sizes round to `1 MB`, and `Percent(0.9995)`
-rounds to `100%`. The [progress example](example_test.go) subtracts the
-original byte counts to show `500 B remaining`.
+Compare the original byte counts before formatting the difference. If the total
+is unknown or zero, show only the bytes sent.
 
-Let the uploader confirm completion. If the total is zero or unknown,
-show only the bytes sent.
+With an estimate of 1,000,000 bytes, the [progress example](example_test.go)
+shows `1 MB of 1 MB (100%)` for all three cases. Only the byte difference changes.
+
+| Bytes sent | Second line |
+| ---: | --- |
+| 999,500 | `500 B remaining` |
+| 1,000,000 | `0 B remaining` |
+| 1,000,001 | `1 B over estimate` |
+
+Let the uploader confirm completion, even when the remaining count is zero.
 
 ## Choose a formatter
 

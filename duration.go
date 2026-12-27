@@ -28,39 +28,32 @@ func durationUnits() durationUnitSet {
 // Duration preserves the sign unless the magnitude is below one microsecond,
 // in which case it returns "0s".
 func Duration(d time.Duration) string {
-	if d == 0 {
+	remaining := d.Abs()
+	if remaining < time.Microsecond {
 		return "0s"
 	}
 
-	neg := d < 0
-	result := ""
-	partsCount := 0
-	remaining := d.Abs()
+	buf := make([]byte, 0, 16)
+	if d < 0 {
+		buf = append(buf, '-')
+	}
 
+	parts := 0
 	for _, u := range durationUnits() {
 		if remaining < u.size {
 			continue
 		}
 
-		count := remaining / u.size
-		part := strconv.FormatInt(int64(count), 10) + u.name
-		if result == "" {
-			result = part
-		} else {
-			result += " " + part
+		if parts > 0 {
+			buf = append(buf, ' ')
 		}
-		partsCount++
-		if partsCount == 2 {
+		buf = strconv.AppendInt(buf, int64(remaining/u.size), 10)
+		buf = append(buf, u.name...)
+		remaining %= u.size
+		parts++
+		if parts == 2 || remaining < time.Microsecond {
 			break
 		}
-		remaining -= count * u.size
 	}
-
-	if result == "" {
-		return "0s"
-	}
-	if neg {
-		return "-" + result
-	}
-	return result
+	return string(buf)
 }

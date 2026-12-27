@@ -65,6 +65,8 @@ func TestDuration(t *testing.T) {
 		{"-1 second", -time.Second, "-1s"},
 		{"-1 minute", -time.Minute, "-1m"},
 		{"-1h 30m", -90 * time.Minute, "-1h 30m"},
+		{"negative skips empty units", -time.Hour - time.Microsecond, "-1h 1µs"},
+		{"negative subsecond pair", -999*time.Millisecond - 999*time.Microsecond, "-999ms 999µs"},
 		{"-2d 5h", -53 * time.Hour, "-2d 5h"},
 		{"-500ms", -500 * time.Millisecond, "-500ms"},
 
@@ -89,19 +91,22 @@ func TestDuration(t *testing.T) {
 }
 
 func BenchmarkDuration(b *testing.B) {
-	durations := []time.Duration{
-		time.Second,
-		time.Minute,
-		time.Hour,
-		24 * time.Hour,
-		90 * time.Minute,
-		2*time.Hour + 15*time.Minute,
-		500 * time.Millisecond,
+	cases := []struct {
+		name string
+		d    time.Duration
+	}{
+		{"single", time.Hour},
+		{"pair", 90 * time.Minute},
+		{"negative", -90 * time.Minute},
+		{"subsecond", 999*time.Millisecond + 999*time.Microsecond},
+		{"microsecond", time.Microsecond},
+		{"below_microsecond", -999 * time.Nanosecond},
 	}
-
-	for b.Loop() {
-		for _, d := range durations {
-			_ = Duration(d)
-		}
+	for _, tc := range cases {
+		b.Run(tc.name, func(b *testing.B) {
+			for b.Loop() {
+				Duration(tc.d)
+			}
+		})
 	}
 }

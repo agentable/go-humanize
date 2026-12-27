@@ -1,9 +1,10 @@
 package humanize
 
 import (
+	"bytes"
 	"math"
+	"slices"
 	"strconv"
-	"strings"
 )
 
 // Percent formats fraction as a percentage with at most one decimal place.
@@ -22,46 +23,54 @@ func Percent(fraction float64) string {
 		return "+Inf%"
 	case math.IsInf(fraction, -1):
 		return "-Inf%"
+	case fraction == 0:
+		return "0%"
 	}
 
 	// Scientific form exposes the decimal digits without scaling the float.
-	mantissa, exponent, _ := strings.Cut(strconv.FormatFloat(math.Abs(fraction), 'e', -1, 64), "e")
-	digits := strings.ReplaceAll(mantissa, ".", "")
-	// FormatFloat produces valid digits and an exponent; the shortest float64
-	// representation has at most 17 significant digits, which fit in uint64.
-	coefficient, _ := strconv.ParseUint(digits, 10, 64)
-	exp, _ := strconv.Atoi(exponent)
-	if exp < -4 || coefficient == 0 {
+	buf := make([]byte, 0, 24)
+	decimal := strconv.AppendFloat(buf, math.Abs(fraction), 'e', -1, 64)
+	digits, exponent, _ := bytes.Cut(decimal, []byte("e"))
+	exp, _ := strconv.Atoi(string(exponent))
+	if exp < -4 {
 		return "0%"
 	}
+	if len(digits) > 1 {
+		// The decimal point always follows the first digit.
+		digits = slices.Delete(digits, 1, 2)
+	}
+	// The shortest float64 representation has at most 17 significant digits.
+	coefficient, _ := strconv.ParseUint(string(digits), 10, 64)
 
 	var tenths uint64
 	if exp < 4 {
 		tenths = roundPercent(coefficient, exp+4-len(digits))
 	}
-	suffix := "%"
-	if exp >= 4 || tenths >= 10_000_000 {
+	scientific := exp >= 4 || tenths >= 10_000_000
+	if scientific {
 		// Round the original digits, not the fixed-format rounded result.
 		tenths = roundPercent(coefficient, 2-len(digits))
 		if tenths == 100 {
 			tenths = 10
 			exp++
 		}
-		suffix = "e+" + strconv.Itoa(exp+2) + "%"
 	}
 	if tenths == 0 {
 		return "0%"
 	}
 
-	sign := ""
 	if fraction < 0 {
-		sign = "-"
+		buf = append(buf, '-')
 	}
-	number := strconv.FormatUint(tenths/10, 10)
+	buf = strconv.AppendUint(buf, tenths/10, 10)
 	if tenths%10 != 0 {
-		number += "." + strconv.FormatUint(tenths%10, 10)
+		buf = append(buf, '.', '0'+byte(tenths%10))
 	}
-	return sign + number + suffix
+	if scientific {
+		buf = append(buf, 'e', '+')
+		buf = strconv.AppendInt(buf, int64(exp+2), 10)
+	}
+	return string(append(buf, '%'))
 }
 
 // roundPercent shifts decimal digits and rounds once to an integer.
