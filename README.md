@@ -43,6 +43,9 @@ func main() {
 
 ## Show upload progress
 
+If your uploader reports a negative number of bytes sent, show
+“Progress unknown” before calculating a percentage or a difference.
+
 Compare the original byte counts before formatting the difference. If the total
 is unknown or zero, show only the bytes sent.
 
@@ -72,6 +75,8 @@ Let the uploader confirm completion, even when the remaining count is zero.
 
 Keep the original values for calculations, storage, and protocols.
 `Duration` displays spans shorter than a microsecond as `0s`.
+For spans that may exceed the range of `time.Duration` (about 292 years),
+pass both times to `Relative`. `Time.Sub` clamps the difference to that range.
 See [rounding rules](SPECS/10-quantities.md) and
 [time thresholds](SPECS/20-elapsed-time.md).
 

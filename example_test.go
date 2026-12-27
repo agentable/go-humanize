@@ -2,6 +2,7 @@ package humanize_test
 
 import (
 	"fmt"
+	"math"
 	"slices"
 	"time"
 
@@ -75,6 +76,10 @@ func ExamplePercent() {
 
 func ExamplePercent_progress() {
 	show := func(sent, total int64) {
+		if sent < 0 {
+			fmt.Println("Progress unknown")
+			return
+		}
 		if total <= 0 {
 			fmt.Println(humanize.Bytes(sent))
 			return
@@ -90,6 +95,8 @@ func ExamplePercent_progress() {
 		}
 	}
 
+	show(-1, math.MaxInt64)
+	show(math.MinInt64, 1_000_000)
 	show(0, 0)
 	show(500, 0)
 	show(500, -1)
@@ -97,6 +104,8 @@ func ExamplePercent_progress() {
 	show(1_000_000, 1_000_000)
 	show(1_000_001, 1_000_000)
 	// Output:
+	// Progress unknown
+	// Progress unknown
 	// 0 B
 	// 500 B
 	// 500 B

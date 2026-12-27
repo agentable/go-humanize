@@ -70,17 +70,13 @@ func BinaryBytes(b int64) string {
 
 func formatBytes(b int64, scales *byteScales) string {
 	var magnitude uint64
-	sign := ""
+	buf := make([]byte, 0, 16)
 	if b < 0 {
 		// Avoid signed overflow when b is MinInt64.
 		magnitude = uint64(-(b + 1)) + 1 //nolint:gosec // For b < 0, -(b+1) is in [0, MaxInt64].
-		sign = "-"
+		buf = append(buf, '-')
 	} else {
 		magnitude = uint64(b)
-	}
-
-	if magnitude < scales[1].size {
-		return sign + strconv.FormatUint(magnitude, 10) + " B"
 	}
 
 	exp := 0
@@ -90,7 +86,7 @@ func formatBytes(b int64, scales *byteScales) string {
 
 	size := scales[exp].size
 	value, remainder := magnitude/size, magnitude%size
-	tenths := value < 10
+	tenths := exp > 0 && value < 10
 	if tenths {
 		// The largest size is 2^60, so remainder*10 fits in uint64.
 		value = value*10 + remainder*10/size
@@ -104,11 +100,15 @@ func formatBytes(b int64, scales *byteScales) string {
 	if tenths {
 		value, fraction = value/10, value%10
 	} else if exp+1 < len(scales) && value >= scales[1].size {
-		return sign + "1 " + scales[exp+1].unit
+		value = 1
+		exp++
 	}
-	number := strconv.FormatUint(value, 10)
+
+	buf = strconv.AppendUint(buf, value, 10)
 	if fraction != 0 {
-		number += "." + strconv.FormatUint(fraction, 10)
+		buf = append(buf, '.', '0'+byte(fraction))
 	}
-	return sign + number + " " + scales[exp].unit
+	buf = append(buf, ' ')
+	buf = append(buf, scales[exp].unit...)
+	return string(buf)
 }
