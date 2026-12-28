@@ -1,11 +1,17 @@
 # Go Humanize
 
-Turn byte counts, times, and numbers into English text like
-`1,234 files · 1.5 MB · 2 hours ago`. Go Humanize uses only the standard library.
+Format byte counts, times and numbers as compact English text using only the Go standard library
+
+## Features
+
+- **Show sizes** in decimal units such as `1.5 kB` or binary units such as `1.5 KiB`.
+- **Describe elapsed time** as a duration or relative to a reference clock.
+- **Label counts** with thousands separators, singular and plural forms or ordinals.
+- **Display progress** by formatting a fraction as a rounded percentage.
 
 ## Install
 
-Use the Go version specified in [go.mod](go.mod) or later.
+Use [Go 1.27.5](go.mod) or later.
 
 ```sh
 go get github.com/agentable/go-humanize
@@ -47,7 +53,28 @@ If your uploader reports a negative number of bytes sent, show
 “Progress unknown” before calculating a percentage or a difference.
 
 Compare the original byte counts before formatting the difference. If the total
-is unknown or zero, show only the bytes sent.
+is unknown or zero, show only the bytes sent. Try this in `main` with different
+values of `sent`.
+
+```go
+sent, total := int64(999_500), int64(1_000_000)
+if sent < 0 {
+	fmt.Println("Progress unknown")
+	return
+}
+if total <= 0 {
+	fmt.Println(humanize.Bytes(sent))
+	return
+}
+fraction := float64(sent) / float64(total)
+fmt.Printf("%s of %s (%s)\n",
+	humanize.Bytes(sent), humanize.Bytes(total), humanize.Percent(fraction))
+if sent > total {
+	fmt.Println(humanize.Bytes(sent-total), "over estimate")
+} else {
+	fmt.Println(humanize.Bytes(total-sent), "remaining")
+}
+```
 
 With an estimate of 1,000,000 bytes, the [progress example](example_test.go)
 shows `1 MB of 1 MB (100%)` for all three cases. Only the byte difference changes.
@@ -82,8 +109,8 @@ See [rounding rules](SPECS/10-quantities.md) and
 
 ## Development
 
-Run `task test` in this module. See the [contributor guide](Agents.md) for
-the full verification workflow.
+Run [`go test -run '^Example' .`](example_test.go) for all formatter examples.
+See the [Taskfile](Taskfile.yml) and [contributor guide](Agents.md) for repository checks.
 
 ## License
 

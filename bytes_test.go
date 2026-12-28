@@ -34,8 +34,6 @@ func TestBytes(t *testing.T) {
 		{"whole tie", 10500, "11 kB"},
 		{"above whole tie", 10501, "11 kB"},
 
-		// Values that round to an integer at one decimal place must drop
-		// the trailing zero.
 		{"1024 rounds to 1 kB", 1024, "1 kB"},
 		{"1049 rounds to 1 kB", 1049, "1 kB"},
 		{"999.5 kB promotes to 1 MB", 999500, "1 MB"},
@@ -129,8 +127,6 @@ func TestBinaryBytes(t *testing.T) {
 		{"half tenth", 1280, "1.3 KiB"},
 		{"above half tenth", 1281, "1.3 KiB"},
 
-		// Round-trip: values that round to an integer at one decimal
-		// place must drop the trailing zero.
 		{"1075 rounds to 1 KiB", 1075, "1 KiB"},
 		{"1023.5 KiB promotes to 1 MiB", 1024*1024 - 512, "1 MiB"},
 		{"below MiB promotion", 1048063, "1023 KiB"},

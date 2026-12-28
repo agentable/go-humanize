@@ -12,10 +12,13 @@ display text. Start with the [upload example](README.md) and the
    for a new design or a change to rounding or unit boundaries.
 3. Keep the fix and its table-driven regression test with the formatter.
    Use standard-library assertions. Check the affected examples and spec.
-4. Run the focused test, then `task verify`. Preserve the release-script tests.
+4. During development, run only focused checks for the affected packages or test cases. Run the full test suite and verification with `task verify` only at the end of the task, before reporting completion. Preserve the release-script tests.
    They exercise atomic pushes against disposable local Git repositories.
 
 ## Commands
+
+[`task help`](Taskfile.yml) lists the available tasks. `task fmt:check` checks
+formatting without rewriting Go files.
 
 | Command | Purpose |
 | --- | --- |
@@ -45,11 +48,16 @@ Report dependency defects in `reports/<dependency-name>.md` with the version,
 trigger, expected and actual behavior, and relevant output. Keep dependent
 changes on hold until the upstream behavior is resolved.
 
-## References and skills
+## References
 
 - Compare byte and time behavior against the Go, Python, and PHP references.
   [Go](.references/go-humanize/) · [Python](.references/humanize/) · [PHP](.references/php-humanizer/)
-- Use the writing skills for the corresponding documentation surface.
-  [Agent guide](.agents/skills/agent-md-writing/) · [README](.agents/skills/readme-writing/) · [Specs](.agents/skills/spec-writing/)
-- Use Go best practices and TDD guidance for implementation and behavioral
-  coverage. [Go practices](.agents/skills/go-best-practices/) · [TDD](.agents/skills/tdd-implementing/)
+
+## Agent skills
+
+| Skill | When to use |
+| --- | --- |
+| [code-simplifying](.agents/skills/code-simplifying/SKILL.md) | Simplify names and control flow without changing behavior. |
+| [modernizing](.agents/skills/modernizing/SKILL.md) | Use language and standard library features supported by the module's Go version. |
+| [go-best-practices](.agents/skills/go-best-practices/SKILL.md) | Check Go naming, error handling, interfaces, and tests. |
+| [code-review](.agents/skills/code-review/SKILL.md) | Review the diff for correctness, regressions, and missing tests. |

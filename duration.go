@@ -23,8 +23,9 @@ func durationUnits() durationUnitSet {
 	}
 }
 
-// Duration formats d with up to two nonzero units, largest first, as in
-// "1h 30m" or "2d 5h". A day is 24 hours. Subsecond units are ms and µs.
+// Duration displays up to two nonzero units, largest first, and discards any
+// remainder. For example, 1h30m45s becomes "1h 30m" and 1h1s becomes "1h 1s".
+// A day is 24 hours. Subsecond units are ms and µs.
 // Duration preserves the sign unless the magnitude is below one microsecond,
 // in which case it returns "0s".
 func Duration(d time.Duration) string {

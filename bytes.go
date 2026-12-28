@@ -52,17 +52,16 @@ func binaryScales() byteScales {
 	}
 }
 
-// Bytes formats b with decimal byte units such as "1.5 kB" and "2 MB".
-// It preserves the sign and rounds the exact integer magnitude, with ties
-// away from zero.
+// Bytes formats b in powers of 1000, preserving the sign. It rounds the exact
+// scaled magnitude to tenths below 10 and to whole units otherwise. Ties round
+// away from zero. Rounding can change the unit. Bytes(999500) returns "1 MB".
 func Bytes(b int64) string {
 	scales := decimalScales()
 	return formatBytes(b, &scales)
 }
 
-// BinaryBytes formats b with IEC binary byte units such as "1.5 KiB" and
-// "2 MiB". It preserves the sign and rounds the exact integer magnitude,
-// with ties away from zero.
+// BinaryBytes formats b in powers of 1024 using IEC units such as "1.5 KiB"
+// and "2 MiB". It follows the same rounding rules as [Bytes].
 func BinaryBytes(b int64) string {
 	scales := binaryScales()
 	return formatBytes(b, &scales)

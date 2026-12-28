@@ -8,9 +8,9 @@ import (
 
 const relativeYearSeconds = 365 * 24 * 60 * 60
 
-// Relative describes target relative to ref using 30-day months and 365-day
-// years. Differences under a second return "just now". Earlier targets render
-// as "N units ago" and later targets as "in N units".
+// Relative describes target relative to ref as "N units ago" or "in N units".
+// It counts whole units using 30-day months and 365-day years, so intervals
+// of 360 to 364 days yield 12 months. Differences under a second return "just now".
 //
 // For both target and ref, the zero value of [time.Time] means midnight UTC
 // on January 1 of year 1. Check for missing times before calling Relative.
